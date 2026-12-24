@@ -11,13 +11,13 @@
 class IRCServer
 {
 private:
-	const uint16_t		port;
-	const std::string	password;
+	const uint16_t port;
+	const std::string password;
 
-	int			socket_fd;
-	sockaddr_in	socket_address;
+	int socket_fd;
+	sockaddr_in socket_address;
 
-	std::vector<Client*> clients;
+	std::vector<Client *> clients;
 
 	IRCServer();
 
@@ -30,6 +30,7 @@ public:
 	void listen_to_clients();
 	void accept_client();
 	void remove_client(size_t);
+	void manage_request(Client *cli);
 };
 
 #endif
