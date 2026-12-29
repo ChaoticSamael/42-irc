@@ -6,6 +6,8 @@
 #include <arpa/inet.h>
 #include <poll.h>
 #include <iostream>
+#include <map>
+#include "debug.hpp"
 
 IRCServer::IRCServer()
 	: port(6667), password("")
@@ -109,13 +111,46 @@ void IRCServer::listen_to_clients()
 	}
 }
 
+void cap(IRCServer &serv, Client *cli)
+{
+	serv.send_msg(cli, ":localhost CAP * LS :");
+}
+
+void join(IRCServer &serv, Client *cli)
+{
+	const IRCMessage &req = cli->get_request();
+
+	if (req.params.size() == 0 && req.last_param == "")
+	{
+		serv.send_msg(cli, ":localhost 461 :Not enough parameters");
+	} // client command :Not enough parameters
+} //
+
 void IRCServer::manage_request(Client *cli)
 {
-	std::cout << "Prefix: " << cli->request.prefix << '\n'
-			  << "Command: " << cli->request.command << '\n';
-	for (size_t i = 0; i < cli->request.params.size(); i++)
+	std::cout << "\001\e[31m\002"
+			  << "Prefix: " << cli->get_request().prefix << '\n'
+			  << "Command: " << cli->get_request().command << '\n';
+	for (size_t i = 0; i < cli->get_request().params.size(); i++)
 	{
-		std::cout << "Param " << i << ": " << cli->request.params[i] << '\n';
+		std::cout << "Param " << i << ": " << cli->get_request().params[i] << '\n';
 	}
-	std::cout << "Last param: " << cli->request.last_param << '\n';
+	std::cout << "Last param: " << cli->get_request().last_param << '\n'
+			  << "\001\e[0m\002";
+
+	typedef void (*commandExecutor)(IRCServer &, Client *);
+	std::map<std::string, commandExecutor> cmd_manager;
+	cmd_manager["JOIN"] = join;
+	cmd_manager["CAP"] = cap;
+	if (cmd_manager.find(cli->get_request().command) != cmd_manager.end())
+		cmd_manager[cli->get_request().command](*this, cli);
+	else
+		send_msg(cli, ":localhost 421 : Unknown command");
+	cli->clear_request();
+}
+
+void IRCServer::send_msg(Client *cli, std::string msg)
+{
+	msg += "\r\n";
+	send(cli->get_fd(), msg.c_str(), msg.length(), 0);
 }

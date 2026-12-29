@@ -68,9 +68,6 @@ int Client::read_and_save()
 		return 0;
 	buffer[r] = 0;
 	_buffer += buffer;
-	// if (_buffer.find("\r\n") != std::string::npos)
-	// parse_request();
-	print_color_noendl(GREEN, buffer);
 	return 1;
 }
 bool Client::manage_request()
@@ -83,8 +80,22 @@ bool Client::manage_request()
 	return false;
 }
 
+void Client::clear_request()
+{
+	request.prefix = "";
+	request.command = "";
+	request.params.clear();
+	request.last_param = "";
+}
+
 void Client::parse_request()
 {
+	print_color_noendl(GREEN, _buffer);
+	if (_buffer.substr(0, 2) == "\r\n")
+	{
+		_buffer = _buffer.substr(2);
+		return;
+	}
 	size_t endl = _buffer.find("\r\n");
 	size_t end = 0;
 	size_t start = 0;
@@ -92,28 +103,35 @@ void Client::parse_request()
 	{
 		end = _buffer.find(' ');
 		if (end > endl)
-			throw BadRequest("Wrong format");
+			throw BadRequest("Wrong format 1");
 		request.prefix = _buffer.substr(0, end);
 		end++;
 	}
 	start = end;
 	end = _buffer.find(' ', start);
 	if (end > endl)
-		throw BadRequest("Wrong format");
+		throw BadRequest("Wrong format 2");
 	request.command = _buffer.substr(start, end - start);
 	start = end + 1;
-	while (start < endl && _buffer[start] != ':')
+	end = _buffer.find(' ', start);
+	while (end < endl && _buffer[start] != ':')
 	{
-		end = _buffer.find(' ', start);
 		if (end > endl)
-			throw BadRequest("Wrong format");
+			throw BadRequest("Wrong format 3");
 		request.params.push_back(_buffer.substr(start, end - start));
 		start = end + 1;
+		end = _buffer.find(' ', start);
 	}
-	if (start >= endl)
-		throw BadRequest("Wrong format");
-	request.last_param = _buffer.substr(start, endl - start);
+	if (_buffer[start] == ':')
+		request.last_param = _buffer.substr(start + 1, endl - start - 1);
+	else
+		request.params.push_back(_buffer.substr(start, endl - start));
 	_buffer = _buffer.substr(endl + 2);
+}
+
+const IRCMessage &Client::get_request()
+{
+	return request;
 }
 
 Client::BadRequest::BadRequest(const char *message)

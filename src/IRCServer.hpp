@@ -5,7 +5,7 @@
 #include <vector>
 
 #include <netinet/in.h>
-
+// #include <map>
 #include "Client.hpp"
 
 class IRCServer
@@ -31,6 +31,8 @@ public:
 	void accept_client();
 	void remove_client(size_t);
 	void manage_request(Client *cli);
+
+	void send_msg(Client *cli, std::string);
 };
 
 #endif

@@ -19,6 +19,8 @@ private:
 	static int max_nick_length;
 
 	const int _fd;
+	IRCMessage request;
+
 	Client();
 
 	std::string nick;
@@ -33,13 +35,13 @@ public:
 	Client &operator=(const Client &other);
 	~Client();
 
-	IRCMessage request;
-
 	int get_fd() const;
 	int read_and_print();
 	int read_and_save();
 	void parse_request();
 	bool manage_request();
+	void clear_request();
+	const IRCMessage &get_request();
 
 	class BadRequest : public std::exception
 	{
