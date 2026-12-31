@@ -7,10 +7,10 @@
 
 struct IRCMessage
 {
-	std::string prefix;
+	std::string source;
 	std::string command;
 	std::vector<std::string> params;
-	std::string last_param;
+	// std::string last_param;
 };
 
 class Client
@@ -23,8 +23,9 @@ private:
 
 	Client();
 
-	std::string nick;
+	std::string nickname;
 	std::string username;
+	std::string realname;
 	std::string host;
 	std::string server;
 	std::string _buffer;
@@ -35,7 +36,17 @@ public:
 	Client &operator=(const Client &other);
 	~Client();
 
+	void set_nickname(const std::string &nick);
+	void set_username(const std::string &user);
+	void set_realname(const std::string &real);
+	void set_host(const std::string &host);
+
 	int get_fd() const;
+	const std::string &get_nickname() const;
+	const std::string &get_username() const;
+	const std::string &get_realname() const;
+	const std::string &get_host() const;
+
 	int read_and_print();
 	int read_and_save();
 	void parse_request();

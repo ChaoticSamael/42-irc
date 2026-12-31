@@ -32,9 +32,49 @@ Client::~Client()
 	print_debug("Close client", _fd);
 }
 
+void Client::set_nickname(const std::string &nick)
+{
+	nickname = nick;
+}
+
+void Client::set_username(const std::string &user)
+{
+	username = user;
+}
+
+void Client::set_realname(const std::string &real)
+{
+	realname = real;
+}
+
+void Client::set_host(const std::string &hostname)
+{
+	host = hostname;
+}
+
 int Client::get_fd() const
 {
 	return _fd;
+}
+
+const std::string &Client::get_nickname() const
+{
+	return nickname;
+}
+
+const std::string &Client::get_username() const
+{
+	return username;
+}
+
+const std::string &Client::get_realname() const
+{
+	return realname;
+}
+
+const std::string &Client::get_host() const
+{
+	return host;
 }
 
 int Client::read_and_print()
@@ -82,10 +122,9 @@ bool Client::manage_request()
 
 void Client::clear_request()
 {
-	request.prefix = "";
+	request.source = "";
 	request.command = "";
 	request.params.clear();
-	request.last_param = "";
 }
 
 void Client::parse_request()
@@ -104,7 +143,7 @@ void Client::parse_request()
 		end = _buffer.find(' ');
 		if (end > endl)
 			throw BadRequest("Wrong format 1");
-		request.prefix = _buffer.substr(0, end);
+		request.source = _buffer.substr(0, end);
 		end++;
 	}
 	start = end;
@@ -123,7 +162,7 @@ void Client::parse_request()
 		end = _buffer.find(' ', start);
 	}
 	if (_buffer[start] == ':')
-		request.last_param = _buffer.substr(start + 1, endl - start - 1);
+		request.params.push_back(_buffer.substr(start + 1, endl - start - 1));
 	else
 		request.params.push_back(_buffer.substr(start, endl - start));
 	_buffer = _buffer.substr(endl + 2);
